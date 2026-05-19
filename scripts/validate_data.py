@@ -13,14 +13,14 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import pathlib
 import sys
-from typing import Iterable
+from typing import Any, Iterable
 
 import yaml
 from jsonschema import Draft202012Validator
-from jsonschema.exceptions import ValidationError
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCHEMAS_DIR = REPO_ROOT / "schemas"
@@ -86,6 +86,22 @@ def load_schema(schema_path: pathlib.Path) -> dict:
     return json.loads(schema_path.read_text(encoding="utf-8"))
 
 
+def coerce_dates(obj: Any) -> Any:
+    """Recursively convert date / datetime values to ISO-8601 strings.
+
+    PyYAML's `safe_load` parses unquoted date literals like `2026-04-01` as
+    `datetime.date` objects. JSON Schema's `type: string` then rejects them.
+    Coercing in one pass keeps natural YAML authoring valid.
+    """
+    if isinstance(obj, dict):
+        return {k: coerce_dates(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [coerce_dates(x) for x in obj]
+    if isinstance(obj, (datetime.datetime, datetime.date)):
+        return obj.isoformat()
+    return obj
+
+
 def validate_file(md_path: pathlib.Path) -> tuple[bool, list[str]]:
     """Validate one .md file. Returns (ok, errors)."""
     errors: list[str] = []
@@ -107,7 +123,8 @@ def validate_file(md_path: pathlib.Path) -> tuple[bool, list[str]]:
         ]
 
     schema = load_schema(schema_path)
-    validator = Draft202012Validator(schema)
+    data = coerce_dates(data)
+    validator = Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
     for err in sorted(validator.iter_errors(data), key=lambda e: list(e.absolute_path)):
         path = ".".join(str(p) for p in err.absolute_path) or "<root>"
         errors.append(f"{md_path}:{path}: {err.message}")
@@ -132,11 +149,14 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.all:
         files = list(iter_data_files())
+        if not files:
+            print("No data files to validate.")
+            return 0
     else:
         files = list(args.paths)
-    if not files:
-        parser.error("no files provided; pass file paths or use --all")
-        return 2
+        if not files:
+            parser.error("no files provided; pass file paths or use --all")
+            return 2
 
     overall_ok = True
     for md_path in files:

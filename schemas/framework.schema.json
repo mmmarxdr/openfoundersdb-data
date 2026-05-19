@@ -34,6 +34,10 @@
     "license": {
       "enum": ["CC-BY-4.0", "methodology-citation-only"]
     },
-    "last_verified": { "type": "string", "format": "date" }
+    "last_verified": { "type": "string", "format": "date" },
+    "proof_only": {
+      "type": "boolean",
+      "description": "True when this framework file exists only as a schema-validation example, not as production content."
+    }
   }
 }
