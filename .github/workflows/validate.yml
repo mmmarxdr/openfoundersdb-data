@@ -1,0 +1,177 @@
+name: validate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  schema-validate:
+    name: Schema validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Validate JSON Schemas (meta-schema check)
+        run: |
+          python -m check_jsonschema --check-metaschema schemas/*.schema.json
+
+      - name: Validate data files against their schemas
+        run: |
+          python scripts/validate_data.py --all
+
+      - name: Run unit tests
+        run: |
+          pytest -q
+
+  url-liveness:
+    name: Source URL liveness
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyyaml httpx
+
+      - name: HEAD-check source URLs on changed data files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- 'data/**/*.md' > changed.txt || true
+          if [ ! -s changed.txt ]; then
+            echo "No data file changes detected; skipping URL liveness."
+            exit 0
+          fi
+          python - <<'PY'
+          import pathlib, sys
+          import yaml, httpx
+
+          changed = pathlib.Path("changed.txt").read_text().splitlines()
+          failures = []
+          for rel in changed:
+              p = pathlib.Path(rel)
+              if not p.exists():
+                  continue
+              text = p.read_text(encoding="utf-8")
+              if not text.startswith("---"):
+                  continue
+              parts = text.split("---", 2)
+              if len(parts) < 3:
+                  continue
+              try:
+                  fm = yaml.safe_load(parts[1]) or {}
+              except yaml.YAMLError:
+                  continue
+              urls = []
+              if isinstance(fm.get("url"), str):
+                  urls.append(fm["url"])
+              for src in fm.get("sources", []) or []:
+                  u = src.get("url") if isinstance(src, dict) else None
+                  if isinstance(u, str):
+                      urls.append(u)
+              rev = fm.get("revenue") or {}
+              if isinstance(rev, dict) and isinstance(rev.get("source"), str):
+                  urls.append(rev["source"])
+              for u in urls:
+                  if f"# allow-dead-link: " in text and u in text:
+                      print(f"SKIP (allow-dead-link): {u}")
+                      continue
+                  try:
+                      r = httpx.head(u, timeout=10.0, follow_redirects=True)
+                      if r.status_code >= 400:
+                          # retry GET in case HEAD is unsupported
+                          r = httpx.get(u, timeout=10.0, follow_redirects=True)
+                      if r.status_code >= 400:
+                          failures.append(f"{rel}: {u} -> HTTP {r.status_code}")
+                      else:
+                          print(f"OK {r.status_code} {u}")
+                  except Exception as exc:
+                      failures.append(f"{rel}: {u} -> {exc}")
+          if failures:
+              for f in failures:
+                  print("FAIL " + f, file=sys.stderr)
+              sys.exit(1)
+          PY
+
+  dco-check:
+    name: DCO sign-off
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Verify Signed-off-by trailer on every PR commit
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner,
+              repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+            const re = /^Signed-off-by: .+ <.+@.+>$/m;
+            const missing = commits.filter(c => !re.test(c.commit.message));
+            if (missing.length > 0) {
+              const lines = missing.map(c =>
+                `- ${c.sha.substring(0, 7)} ${c.commit.message.split("\n")[0]}`
+              );
+              core.setFailed(
+                "Missing DCO sign-off on the following commits. " +
+                "Amend with `git commit --amend -s` and force-push, or rebase with `git rebase --signoff main`.\n" +
+                lines.join("\n")
+              );
+            } else {
+              core.info(`All ${commits.length} commit(s) carry a Signed-off-by trailer.`);
+            }
+
+  ownership-checkbox:
+    name: Ownership affirmation
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Parse ownership checkbox in PR body
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.pull_request.body || "";
+            const re = /^- \[x\] I affirm/im;
+            if (!re.test(body)) {
+              core.setFailed(
+                "PR body must include a checked ownership affirmation line " +
+                "starting with `- [x] I affirm`. Edit the PR description to " +
+                "match the template."
+              );
+            } else {
+              core.info("Ownership affirmation checkbox is checked.");
+            }
