@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/marxdr7/openfoundersdb-data/main/schemas/case_study.commercial.schema.json",
+  "$id": "https://raw.githubusercontent.com/mmmarxdr/openfoundersdb-data/main/schemas/case_study.commercial.schema.json",
   "title": "Case Study — Commercial",
   "description": "Revenue-based case study (SaaS, marketplace, ecommerce, etc.).",
   "$schema_version": "1.0.0",

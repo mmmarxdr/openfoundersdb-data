@@ -29,9 +29,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/marxdr7/openfoundersdb-data"
-Architecture = "https://github.com/marxdr7/openfoundersdb-data/blob/main/openfoundersdb-architecture.md"
-Issues = "https://github.com/marxdr7/openfoundersdb-data/issues"
+Homepage = "https://github.com/mmmarxdr/openfoundersdb-data"
+Architecture = "https://github.com/mmmarxdr/openfoundersdb-data/blob/main/openfoundersdb-architecture.md"
+Issues = "https://github.com/mmmarxdr/openfoundersdb-data/issues"
 
 [build-system]
 requires = ["setuptools>=68", "wheel"]

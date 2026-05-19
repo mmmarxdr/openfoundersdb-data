@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/marxdr7/openfoundersdb-data/main/schemas/case_study.opensource.schema.json",
+  "$id": "https://raw.githubusercontent.com/mmmarxdr/openfoundersdb-data/main/schemas/case_study.opensource.schema.json",
   "title": "Case Study — Opensource",
   "description": "Adoption-based case study for OSS libraries and tools.",
   "$schema_version": "1.0.0",

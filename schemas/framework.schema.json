@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/marxdr7/openfoundersdb-data/main/schemas/framework.schema.json",
+  "$id": "https://raw.githubusercontent.com/mmmarxdr/openfoundersdb-data/main/schemas/framework.schema.json",
   "title": "Framework",
   "description": "A codified methodology (e.g., Mom Test, JTBD, Bullseye). Facts and heuristics only — never copyrighted prose.",
   "$schema_version": "1.0.0",

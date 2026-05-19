@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/marxdr7/openfoundersdb-data/main/schemas/case_study.hybrid.schema.json",
+  "$id": "https://raw.githubusercontent.com/mmmarxdr/openfoundersdb-data/main/schemas/case_study.hybrid.schema.json",
   "title": "Case Study — Hybrid (OSS + commercial)",
   "description": "Case study for projects that combine an OSS core with a commercial offering (cloud-hosted, dual-licensed, support contract, etc.).",
   "$schema_version": "1.0.0",

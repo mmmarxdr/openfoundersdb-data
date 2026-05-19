@@ -1,16 +1,16 @@
 # OpenFoundersDB Data
 
-A curated, versioned, CC-BY-4.0 dataset of real founder case studies, problem signals, failure post-mortems, and codified frameworks — designed to power the [OpenFoundersDB](https://github.com/marxdr7/openfoundersdb-runtime) MCP toolkit.
+A curated, versioned, CC-BY-4.0 dataset of real founder case studies, problem signals, failure post-mortems, and codified frameworks — designed to power the [OpenFoundersDB](https://github.com/mmmarxdr/openfoundersdb-runtime) MCP toolkit.
 
 ## What this repo is
 
 `openfoundersdb-data` is the **hub repository**: it holds schemas, seed data, and the contribution pipeline. Consumers (the `ofdb` CLI and MCP server) pull versioned releases from here via `ofdb update`.
 
-See [`openfoundersdb-architecture.md`](https://github.com/marxdr7/openfoundersdb-data/blob/main/openfoundersdb-architecture.md) for the full system design.
+See [`openfoundersdb-architecture.md`](https://github.com/mmmarxdr/openfoundersdb-data/blob/main/openfoundersdb-architecture.md) for the full system design.
 
 ## Status
 
-![CI](https://github.com/marxdr7/openfoundersdb-data/actions/workflows/validate.yml/badge.svg)
+![CI](https://github.com/mmmarxdr/openfoundersdb-data/actions/workflows/validate.yml/badge.svg)
 
 Phase 0 — Foundations in progress. Schemas and contribution pipeline are being established. Seed data arrives in subsequent PRs.
 
