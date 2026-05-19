@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/marxdr7/openfoundersdb-data/main/schemas/signal.schema.json",
+  "title": "Signal",
+  "description": "Evidence of a problem, failure, or trend. Not a company case study.",
+  "$schema_version": "1.0.0",
+  "type": "object",
+  "required": ["id", "type", "summary", "source", "license"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$"
+    },
+    "type": { "enum": ["problem_signal", "failure_signal", "trend_signal"] },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "inferred_category": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "keyword_tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "source": {
+      "type": "object",
+      "required": ["url", "platform", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "platform": {
+          "enum": [
+            "reddit",
+            "hn",
+            "stackoverflow",
+            "yc-rfs",
+            "twitter",
+            "blog",
+            "failory",
+            "layoffs-fyi",
+            "techcrunch",
+            "github-archived",
+            "other"
+          ]
+        },
+        "date": { "type": "string", "format": "date" },
+        "upvotes": { "type": "integer" },
+        "comment_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "quoted_pain": {
+      "type": "string",
+      "description": "Short verbatim quote (fair use). Keep brief.",
+      "maxLength": 500
+    },
+    "stated_causes": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "lessons": { "type": "string" },
+    "license": { "enum": ["CC-BY-4.0"] },
+    "last_verified": { "type": "string", "format": "date" }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/marxdr7/openfoundersdb-data/main/schemas/case_study.hybrid.schema.json",
+  "title": "Case Study — Hybrid (OSS + commercial)",
+  "description": "Case study for projects that combine an OSS core with a commercial offering (cloud-hosted, dual-licensed, support contract, etc.).",
+  "$schema_version": "1.0.0",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "url",
+    "license_spdx",
+    "category",
+    "metrics",
+    "revenue",
+    "sources",
+    "license",
+    "last_verified"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "url": { "type": "string", "format": "uri" },
+    "short_description": { "type": "string", "maxLength": 280 },
+    "license_spdx": { "type": "string" },
+    "category": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "metrics": { "$ref": "case_study.opensource.schema.json#/properties/metrics" },
+    "revenue": { "$ref": "case_study.commercial.schema.json#/properties/revenue" },
+    "sustainability_model": { "$ref": "case_study.opensource.schema.json#/properties/sustainability_model" },
+    "channels": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "strategy_tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "case_study.commercial.schema.json#/properties/sources/items" }
+    },
+    "provenance": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "license": { "enum": ["CC-BY-4.0"] },
+    "last_verified": { "type": "string", "format": "date" },
+    "ownership_affirmed": { "type": "boolean" },
+    "self_reported_by": { "type": "string" }
+  }
+}

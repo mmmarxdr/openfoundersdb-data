@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/marxdr7/openfoundersdb-data/main/schemas/case_study.commercial.schema.json",
+  "title": "Case Study — Commercial",
+  "description": "Revenue-based case study (SaaS, marketplace, ecommerce, etc.).",
+  "$schema_version": "1.0.0",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "url",
+    "short_description",
+    "category",
+    "revenue",
+    "sources",
+    "license",
+    "last_verified"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable hash or kebab-case slug.",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "url": { "type": "string", "format": "uri" },
+    "short_description": { "type": "string", "minLength": 1, "maxLength": 280 },
+    "category": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "founded_year": { "type": "integer", "minimum": 1900, "maximum": 2100 },
+    "revenue": {
+      "type": "object",
+      "required": ["metric", "value_usd", "as_of", "source", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "metric": { "enum": ["MRR", "ARR", "total", "unknown"] },
+        "value_usd": { "type": "number", "minimum": 0 },
+        "as_of": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$" },
+        "source": { "type": "string", "format": "uri" },
+        "confidence": { "enum": ["high", "medium", "low"] }
+      }
+    },
+    "team_size": { "type": "integer", "minimum": 1 },
+    "funding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "total_usd": { "type": "number", "minimum": 0 },
+        "rounds": { "type": "array", "items": { "type": "string" } },
+        "source": { "type": "string", "format": "uri" }
+      }
+    },
+    "channels": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "strategy_tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "pricing_model": {
+      "enum": ["subscription", "one-time", "freemium", "usage-based", "marketplace-fee", "ad-based", "other"]
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["url", "type", "fetched_at"],
+        "additionalProperties": false,
+        "properties": {
+          "url": { "type": "string", "format": "uri" },
+          "type": {
+            "enum": [
+              "official-api",
+              "founder-tweet",
+              "founder-blog",
+              "podcast",
+              "hn-show-hn",
+              "hn-ask-hn",
+              "yc-directory",
+              "sec-edgar",
+              "wikipedia",
+              "self-reported-pr",
+              "kaggle-dataset",
+              "other"
+            ]
+          },
+          "fetched_at": { "type": "string", "format": "date" }
+        }
+      }
+    },
+    "provenance": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "license": { "enum": ["CC-BY-4.0"] },
+    "last_verified": { "type": "string", "format": "date" },
+    "ownership_affirmed": { "type": "boolean" },
+    "self_reported_by": { "type": "string" }
+  }
+}

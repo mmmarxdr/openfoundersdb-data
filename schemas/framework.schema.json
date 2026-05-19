@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/marxdr7/openfoundersdb-data/main/schemas/framework.schema.json",
+  "title": "Framework",
+  "description": "A codified methodology (e.g., Mom Test, JTBD, Bullseye). Facts and heuristics only — never copyrighted prose.",
+  "$schema_version": "1.0.0",
+  "type": "object",
+  "required": ["id", "name", "applies_to", "core_heuristics", "source_link", "license"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "author": { "type": "string" },
+    "year": { "type": "integer", "minimum": 1900, "maximum": 2100 },
+    "applies_to": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "core_heuristics": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "key_anti_patterns": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "source_link": { "type": "string", "format": "uri" },
+    "license": {
+      "enum": ["CC-BY-4.0", "methodology-citation-only"]
+    },
+    "last_verified": { "type": "string", "format": "date" }
+  }
+}
